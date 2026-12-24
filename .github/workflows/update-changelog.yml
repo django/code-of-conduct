@@ -17,6 +17,8 @@ jobs:
           fetch-depth: "0"
       - name: Generate changelog entry
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           bash scripts/update_changelog.sh
       - name: Create and push branch with signed changelog commit
