@@ -1,5 +1,22 @@
 # Django Code of Conduct Documentation Change Log
 
+## 2026-10-16: Make clear who receives the conduct@djangoproject.com emails
+
+- Note in the reporting guide that the whole working group receives emails to conduct@djangoproject.com, and point to the chairs' addresses for reporting more privately
+
+## 2026-08-19: Add expedited label to auto-generated changelog PRs
+
+- Label the changelog pull requests opened by the workflow as expedited
+
+## 2026-08-18: Document Slack reminder requirement for suspension end dates
+
+- Add a Suspensions section to the working group manual: the person leading a report sets a Slack reminder to remove blocks and bans on the date a temporary suspension ends
+
+## 2026-07-09: Update membership list
+
+- Natalia Bidart is now Vice-chair
+- Move Elena Williams and Thibaud Colas to past members
+
 ## 2026-07-09: Add Django Commons to the affiliated programs
 
 - ✨ Add Django Commons to the affiliated programs [closes #99]
