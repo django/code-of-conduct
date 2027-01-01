@@ -1,0 +1,65 @@
+name: Changelog entry
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  changelog-entry:
+    name: Changelog entry
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a changelog entry for policy changes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_OPENED: ${{ github.event.pull_request.created_at }}
+          EXPEDITED: ${{ contains(github.event.pull_request.labels.*.name, 'expedited') }}
+        run: |
+          set -euo pipefail
+
+          # Every file the PR touches, including the old name of a renamed file
+          files=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)')
+
+          # Policy docs are the Markdown files at the repository root, apart
+          # from the changelog itself and the docs about this repository
+          policy=$(printf '%s\n' "$files" \
+            | grep -E '^[^/]+\.md$' \
+            | grep -vxE 'CHANGELOG\.md|README\.md|CONTRIBUTING\.md' \
+            | sort -u || true)
+
+          if [[ -z "$policy" ]]; then
+            echo "No policy documents changed, so no changelog entry is needed."
+            exit 0
+          fi
+
+          if printf '%s\n' "$files" | grep -qx 'CHANGELOG.md'; then
+            echo "CHANGELOG.md is updated."
+            exit 0
+          fi
+
+          if [[ "$EXPEDITED" == "true" ]]; then
+            echo "Skipped: the pull request has the \"expedited\" label."
+            exit 0
+          fi
+
+          {
+            echo "This pull request changes policy documents but not CHANGELOG.md:"
+            echo
+            printf '%s\n' "$policy" | sed 's/^/- /'
+            echo
+            echo "Add an entry at the top of CHANGELOG.md, dated the day the pull request was opened:"
+            echo
+            echo '```'
+            echo "## ${PR_OPENED%%T*}: Short title of the change"
+            echo
+            echo "- What changed"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::error::Policy documents changed without a CHANGELOG.md entry."
+          exit 1

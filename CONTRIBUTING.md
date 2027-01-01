@@ -24,7 +24,20 @@ communities may not directly translate to our work.
 ### Changelog
 
 When submitting a pull request to suggest a change, make sure to also update
-our [change log](CHANGELOG.md).
+our [change log](CHANGELOG.md). Add an entry at the top, dated the day you open
+the pull request:
+
+```markdown
+## 2026-01-15: Short title of the change
+
+- What changed
+```
+
+A check on the pull request fails when it changes a policy document without
+also changing the change log. Policy documents are the Markdown files at the
+root of this repository, apart from `CHANGELOG.md`, `README.md` and
+`CONTRIBUTING.md`. The working group can skip the check for small corrections
+with the `expedited` label.
 
 ## Code of Conduct
 
